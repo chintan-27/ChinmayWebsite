@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { categories, categoryPath, gallery, products } from "./catalog.js";
 import { NotFound, PageIntro } from "./SiteContent.jsx";
 import Photo from "./Photo.jsx";
+import PhotoRail from "./PhotoRail.jsx";
 
 function ProductCards({ entries }) {
   return (
@@ -11,7 +12,7 @@ function ProductCards({ entries }) {
         <Link className="product-card" key={product.path} to={product.path}>
           <Photo image={product.image} />
           <div>
-            <p className="eyebrow">{product.label}</p>
+            <p className="eyebrow">{product.category}</p>
             <h2>{product.fullname || product.name}</h2>
             <span className="text-link">Product details <span aria-hidden="true">→</span></span>
           </div>
@@ -43,16 +44,13 @@ function CatalogResults({ category }) {
 
   return (
     <section className="container page-section">
-      <PageIntro label="Catalogue" title={category ? category.name : "All Our Products"}>
-        Browse our range of copper, brass, cupro nickel and other metal products.
-      </PageIntro>
+      <PageIntro title={category ? category.name : "All Our Products"} />
       {!category && !query && (
-        <>
-          <div className="catalog-photo-rail" aria-label="Product photos">
-            {gallery.slice(0, 6).map(({ image, name }) => <Photo image={image} alt={name} key={image.url} />)}
-          </div>
-          <Link className="text-link catalog-photo-link" to="/photos">View all photos →</Link>
-        </>
+        <div className="catalog-photos">
+          <PhotoRail label="Product photos" link={<Link className="text-link" to="/photos">View All Photos →</Link>}>
+            {gallery.map(({ image, name }) => <Photo image={image} alt={name} key={image.url} />)}
+          </PhotoRail>
+        </div>
       )}
       <div className="catalog-controls">
         <nav className="filters" aria-label="Filter by material">
@@ -83,10 +81,10 @@ export function Catalog() {
   return <CatalogResults key={type || "all"} category={category} />;
 }
 
-function DetailList({ title, items }) {
+function DetailList({ title, items, heading: Heading = "h2" }) {
   return (
     <section className="spec-panel">
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       <ul>{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
     </section>
   );
@@ -109,25 +107,35 @@ export function Product() {
       <div className="product-detail">
         <Photo image={product.image} alt={product.name} priority />
         <div>
-          <PageIntro label={product.label} title={title} />
+          <h1>{title}</h1>
+          <p className="product-category">{product.category}</p>
           <p className="product-description">{product.description.replaceAll("\n ", "\n\n")}</p>
           <Link className="button button-primary" to={`/contact?${enquiry}`}>Enquire about this product <span aria-hidden="true">→</span></Link>
         </div>
       </div>
-      <div className="spec-grid">
-        {product.applications?.length > 0 && <DetailList title="Applications" items={product.applications} />}
-        {product.advantages?.length > 0 && <DetailList title="Benefits" items={product.advantages} />}
-        {Object.entries(product.additional || {}).map(([title, items]) => <DetailList key={title} title={title} items={items} />)}
-        {Object.entries(product.additionalDesc || {}).map(([title, description]) => (
-          <section className="spec-panel" key={title}><h2>{title}</h2><p>{description}</p></section>
-        ))}
-        {Object.entries(product.sheetinfo || {}).map(([title, rows]) => (
-          <section className="spec-panel" key={title}>
-            <h2>{title}</h2>
-            <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          </section>
-        ))}
-      </div>
+      {(product.applications?.length > 0 || product.advantages?.length > 0) && (
+        <div className="spec-grid product-uses">
+          {product.applications?.length > 0 && <DetailList title="Applications" items={product.applications} />}
+          {product.advantages?.length > 0 && <DetailList title="Benefits" items={product.advantages} />}
+        </div>
+      )}
+      {(product.additional || product.additionalDesc || product.sheetinfo) && (
+        <section className="product-more" aria-labelledby="more-information">
+          <h2 className="center-title" id="more-information">More Information</h2>
+          <div className="spec-grid">
+            {Object.entries(product.additional || {}).map(([title, items]) => <DetailList key={title} title={title} items={items} heading="h3" />)}
+            {Object.entries(product.additionalDesc || {}).map(([title, description]) => (
+              <section className="spec-panel" key={title}><h3>{title}</h3><p>{description}</p></section>
+            ))}
+            {Object.entries(product.sheetinfo || {}).map(([title, rows]) => (
+              <section className="spec-panel" key={title}>
+                <h3>{title}</h3>
+                <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

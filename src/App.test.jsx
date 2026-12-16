@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { expect, test } from "vitest";
 import App from "./App.jsx";
-import { products } from "./catalog.js";
+import { categories, gallery, products } from "./catalog.js";
 
 function renderPage(path) {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
@@ -29,7 +29,7 @@ test("opens a legacy product URL and pre-fills its enquiry", async () => {
 
 test("handles an unknown product without breaking navigation", () => {
   renderPage("/products/Brass%20Products/unknown");
-  expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Uh Oh! Page not found!" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Browse products" })).toBeInTheDocument();
 });
 
@@ -58,4 +58,53 @@ test("lets visitors change featured products with the carousel controls", async 
   await user.click(screen.getByRole("button", { name: "Next featured product" }));
   expect(screen.getByRole("heading", { level: 1, name: /copper pipes up to 12-inch/ })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Play slideshow" })).toBeInTheDocument();
+});
+
+test("preserves the original About page sections and company figures", () => {
+  renderPage("/about");
+
+  for (const name of ["Technology", "Our Mission", "Our Vision", "Our Values"]) {
+    expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+  }
+
+  for (const figure of ["50+", "200+", "350+", "43+"]) {
+    expect(screen.getByText(figure)).toBeInTheDocument();
+  }
+});
+
+test.each(categories)("lists every original product under $name", (category) => {
+  renderPage(category.path);
+  const main = screen.getByRole("main");
+  expect(within(main).getByRole("heading", { level: 1, name: category.name })).toBeInTheDocument();
+
+  for (const product of category.products) {
+    expect(within(main).getByRole("heading", { level: 2, name: product.fullname || product.name })).toBeInTheDocument();
+  }
+});
+
+test.each(products)("renders the original product detail route for $name", (product) => {
+  renderPage(product.path);
+  expect(screen.getByRole("heading", { level: 1, name: product.fullname || product.name })).toBeInTheDocument();
+
+  if (product.applications?.length) expect(screen.getByRole("heading", { name: "Applications" })).toBeInTheDocument();
+  if (product.advantages?.length) expect(screen.getByRole("heading", { name: "Benefits" })).toBeInTheDocument();
+
+  const detailSections = {
+    ...product.additional,
+    ...product.additionalDesc,
+    ...product.sheetinfo,
+  };
+
+  for (const title of Object.keys(detailSections)) {
+    expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument();
+  }
+});
+
+test("keeps every original photo available from the gallery", () => {
+  renderPage("/photos");
+  const main = screen.getByRole("main");
+  expect(within(main).getAllByRole("img")).toHaveLength(gallery.length);
+  for (const { image, name } of gallery) {
+    expect(within(main).getByRole("link", { name: `View photo of ${name}` })).toHaveAttribute("href", image.url);
+  }
 });

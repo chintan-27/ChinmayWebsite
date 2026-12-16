@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import emailjs from "@emailjs/browser";
 import { PageIntro } from "./SiteContent.jsx";
 
+export const enquiryIntro = "Please contact us if you require any additional information or have any questions about our products or services.";
 export const contactEmail = "info@siddhivinayakcopperpipes.com";
 
 const emailConfig = {
@@ -24,7 +25,7 @@ const contacts = [
   },
 ];
 
-export function EnquiryForm({ subject = "" }) {
+export function EnquiryForm({ subject = "", showHeading = false }) {
   const [status, setStatus] = useState("ready");
   const sending = useRef(false);
   const { serviceId, templateId, publicKey } = emailConfig;
@@ -59,7 +60,12 @@ export function EnquiryForm({ subject = "" }) {
 
   return (
     <form className="contact-form" onSubmit={submit}>
-      <h2>Send a product enquiry</h2>
+      {showHeading && (
+        <>
+          <h2 className="center-title">Get In Touch</h2>
+          <p className="section-intro">{enquiryIntro}</p>
+        </>
+      )}
       <input type="hidden" name="contact_number" />
       <div className="form-row">
         <label>Name<input name="from_name" autoComplete="name" maxLength={120} required /></label>
@@ -86,15 +92,14 @@ export default function Contact() {
 
   return (
     <section className="container page-section">
-      <PageIntro label="Contact" title="Talk to our team">
-        Ask about product specifications, availability or a quote.
-      </PageIntro>
+      <PageIntro title="Contact Us" />
       <div className="contact-layout">
         <div className="contact-details">
-          <h2>Offices</h2>
-          <address><strong>Siddhivinayak Impex</strong><br />Plot 14 and 15, Vithal Industrial Estate, Village Dongari, Palghar, Maharashtra 401606</address>
-          <address><strong>Siddhivinayak Extrusion Pvt. Ltd.</strong><br />B/9, New Sonal Industrial Estate, Saki Vihar Road, Saki Naka, Andheri East, Mumbai</address>
-          <h2>Direct contacts</h2>
+          <h2>Siddhivinayak Impex</h2>
+          <address>Plot 14 and 15, Vithal Industrial Estate, Village Dongari, Palghar, Maharashtra 401606</address>
+          <h2>Siddhivinayak Extrusion Pvt. Ltd.</h2>
+          <address>B/9, New Sonal Industrial Estate, Saki Vihar Road, Saki Naka, Andheri East, Mumbai</address>
+          <h2>Contact Info</h2>
           {contacts.map(({ name, phones, emails }) => (
             <address key={name}>
               <strong>{name}</strong>
@@ -103,7 +108,7 @@ export default function Contact() {
             </address>
           ))}
         </div>
-        <EnquiryForm key={subject} subject={subject} />
+        <EnquiryForm key={subject} subject={subject} showHeading />
       </div>
     </section>
   );

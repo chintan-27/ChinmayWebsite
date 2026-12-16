@@ -18,9 +18,9 @@ const navigation = [
 
 const logo = imageFor("src/images/logo/logo.jpg");
 
-function Brand({ inFooter = false }) {
+function Brand({ inFooter = false, onClick }) {
   return (
-    <Link className="brand" to="/" aria-label="Siddhivinayak home">
+    <Link className="brand" to="/" aria-label="Siddhivinayak home" onClick={onClick}>
       <Photo className="brand-photo" image={logo} alt="Siddhivinayak Group of Companies" eager={!inFooter} />
     </Link>
   );
@@ -28,28 +28,29 @@ function Brand({ inFooter = false }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [productsOpen, setProductsOpen] = useState(false);
+  const [productMenu, setProductMenu] = useState(null);
+  const productsOpen = productMenu !== null;
 
   function closeMenus() {
     setMenuOpen(false);
-    setProductsOpen(false);
+    setProductMenu(null);
   }
 
   return (
     <header className="site-header" onKeyDown={(event) => {
       if (event.key !== "Escape") return;
       if (productsOpen) {
-        setProductsOpen(false);
+        setProductMenu(null);
         event.currentTarget.querySelector(".products-toggle").focus();
       } else if (menuOpen) {
         setMenuOpen(false);
         event.currentTarget.querySelector(".menu-toggle").focus();
       }
     }} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setProductsOpen(false);
+      if (!event.currentTarget.contains(event.relatedTarget)) setProductMenu(null);
     }}>
       <div className="container header-inner">
-        <Brand />
+        <Brand onClick={closeMenus} />
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-nav"
           onClick={() => menuOpen ? closeMenus() : setMenuOpen(true)}>
           {menuOpen ? "Close" : "Menu"}
@@ -58,9 +59,16 @@ function Header() {
           {navigation.slice(0, 4).map(([path, label]) => (
             <NavLink key={path} to={path} end onClick={closeMenus}>{label}</NavLink>
           ))}
-          <div className="products-menu">
+          <div className="products-menu"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse" && window.matchMedia?.("(min-width: 1025px)").matches) {
+                setProductMenu((current) => current ?? "hover");
+              }
+            }}
+            onPointerLeave={() => setProductMenu((current) => current === "hover" ? null : current)}
+          >
             <button className="products-toggle" type="button" aria-expanded={productsOpen}
-              aria-controls="product-menu" onClick={() => setProductsOpen(!productsOpen)}>
+              aria-controls="product-menu" onClick={() => setProductMenu(productMenu === "button" ? null : "button")}>
               Products <span aria-hidden="true">▾</span>
             </button>
             <div className="product-menu-panel" id="product-menu" hidden={!productsOpen}>
@@ -90,12 +98,19 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <div><Brand inFooter /><p>Copper and copper alloy products.<br />Established in 1979 in Maharashtra, India.</p></div>
-        <div><h2>Explore</h2>{navigation.slice(1).map(([path, label]) => <Link key={path} to={path}>{label}</Link>)}</div>
-        <div><h2>Materials</h2>{categories.map((category) => <Link key={category.name} to={category.path}>{category.label}</Link>)}</div>
+        <div><h2>Siddhivinayak Group of Companies</h2><Brand inFooter /></div>
+        <div>
+          <h2>Quick Links</h2>
+          <Link to="/">Home</Link>
+          <Link to="/products">Products</Link>
+          <Link to="/contact">Contact Us</Link>
+          <Link to="/about">About</Link>
+          <Link to="/photos">Photos</Link>
+        </div>
+        <div><h2>Our Products</h2>{categories.map((category) => <Link key={category.name} to={category.path}>{category.name === "Sheets" || category.name === "Other Products" ? category.name : category.label}</Link>)}</div>
         <div><h2>Get in touch</h2><a href={`mailto:${contactEmail}`}>{contactEmail}</a><a href="tel:+919324674547">+91 93246 74547</a><a href={brochure} download>Download brochure ↓</a></div>
       </div>
-      <div className="container footer-bottom">© {new Date().getFullYear()} Siddhivinayak Group of Companies</div>
+      <div className="container footer-bottom">Copyright © {new Date().getFullYear()} Siddhivinayak. All rights reserved.</div>
     </footer>
   );
 }
