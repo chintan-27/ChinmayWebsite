@@ -1,70 +1,28 @@
-# Getting Started with Create React App
+# Siddhivinayak Group website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React and Vite site for Siddhivinayak Group of Companies. It includes a searchable product catalogue, technical product pages, a photo gallery, a downloadable brochure and an enquiry form.
 
-## Available Scripts
+## Local development
 
-In the project directory, you can run:
+Use Node.js 22.13 or newer in the 22.x line, or Node.js 24 and later.
 
-### `npm start`
+```sh
+npm ci
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open the local URL printed by Vite. Run `npm run lint` and `npm test` to check changes.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Enquiry form
 
-### `npm test`
+Copy `.env.example` to `.env.local` and set the EmailJS service ID, template ID and **public** key. The form passes `from_name`, `from_email`, `subject`, `message` and the legacy `contact_number` field. With no configuration, the form opens a prefilled draft in the visitor's email app.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Vite includes `VITE_` variables in the frontend bundle. Put only browser-safe values in those variables and keep private keys out of the project.
 
-### `npm run build`
+## Build and deploy
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Run `npm run build` and deploy the contents of `dist/` to your static host. Use `npm run preview` to review the build locally. The app keeps hash-based routing so existing product links and deployments under a subdirectory work without server rewrites.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Product photography
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Keep original photos in their existing source directories. After adding or replacing a photo, run `npm run images:optimize` from the project root with ImageMagick available as `magick`. Commit the generated WebP files and manifest in `src/optimized/`. The build uses these display copies and their embedded previews. A photo added to the product catalogue should use the exact product name as its filename, with slashes replaced by spaces.

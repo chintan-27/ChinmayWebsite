@@ -23,3 +23,9 @@ build.zip
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Vite production output
+/dist
+
+# Local contributor notes
+/AGENTS.md

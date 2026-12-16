@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2c3443" />
+    <meta name="description" content="Explore copper, brass and cupro nickel products from Siddhivinayak Group of Companies, established in 1979." />
+    <link rel="icon" href="./favicon.ico" />
+    <link id="home-hero-preload" rel="preload" as="image" type="image/webp" media="not all"
+      imagesrcset="/src/optimized/brass-pipes-600.webp 600w, /src/optimized/brass-pipes.webp 1200w"
+      imagesizes="(max-width: 750px) 100vw, 70vw" fetchpriority="high" />
+    <script>
+      if (!location.hash || location.hash === "#/") {
+        document.getElementById("home-hero-preload").media = "all";
+      }
+    </script>
+    <title>Siddhivinayak Group | Copper & Copper Alloys</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
